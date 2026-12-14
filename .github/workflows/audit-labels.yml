@@ -15,7 +15,7 @@ jobs:
           endpoint="repos/$GITHUB_REPOSITORY/labels?per_page=2"
           first=$(gh api "$endpoint" --jq 'length')
           gh api --paginate "$endpoint" --jq '.[].name' > labels.txt
-          total=$(wc -1 <labels.txt)
+          total=$(wc --lines < labels.txt)
           echo "First page: $first"
           echo "All pages: $total"
           cat labels.txt
