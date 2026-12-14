@@ -1,0 +1,22 @@
+name: Audit repository labels
+on: workflow_dispatch
+
+permissions:
+  issues: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Compare one page with all pages
+        run: |
+          endpoint="repos/$GITHUB_REPOSITORY/labels?per_page=2"
+          first=$(gh api "$endpoint" --jq 'length')
+          gh api --paginate "$endpoint" --jq '.[].name' > labels.txt
+          total=$(wc -1 <labels.txt)
+          echo "First page: $first"
+          echo "All pages: $total"
+          cat labels.txt
+          test "$total" -gt "$first"
